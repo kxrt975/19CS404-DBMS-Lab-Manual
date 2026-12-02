@@ -8,89 +8,6 @@ Gain hands-on experience in designing ER diagrams that represent database struct
 
 ---
 
-# Scenario A: City Fitness Club Management
-
-**Business Context:**  
-FlexiFit Gym wants a database to manage its members, trainers, and fitness programs.
-
-**Requirements:**  
-- Members register with name, membership type, and start date.  
-- Each member can join multiple programs (Yoga, Zumba, Weight Training).  
-- Trainers assigned to programs; a program may have multiple trainers.  
-- Members may book personal training sessions with trainers.  
-- Attendance recorded for each session.  
-- Payments tracked for memberships and sessions.
-
-### ER Diagram:
-*Paste or attach your diagram here*  
-![ER Diagram](er_diagram_fitness.png)
-
-### Entities and Attributes
-
-| Entity | Attributes (PK, FK) | Notes |
-|--------|--------------------|-------|
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-
-### Relationships and Constraints
-
-| Relationship | Cardinality | Participation | Notes |
-|--------------|------------|---------------|-------|
-|              |            |               |       |
-|              |            |               |       |
-|              |            |               |       |
-
-### Assumptions
-- 
-- 
-- 
-
----
-
-# Scenario B: City Library Event & Book Lending System
-
-**Business Context:**  
-The Central Library wants to manage book lending and cultural events.
-
-**Requirements:**  
-- Members borrow books, with loan and return dates tracked.  
-- Each book has title, author, and category.  
-- Library organizes events; members can register.  
-- Each event has one or more speakers/authors.  
-- Rooms are booked for events and study.  
-- Overdue fines apply for late returns.
-
-### ER Diagram:
-*Paste or attach your diagram here*  
-![ER Diagram](er_diagram_library.png)
-
-### Entities and Attributes
-
-| Entity | Attributes (PK, FK) | Notes |
-|--------|--------------------|-------|
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-
-### Relationships and Constraints
-
-| Relationship | Cardinality | Participation | Notes |
-|--------------|------------|---------------|-------|
-|              |            |               |       |
-|              |            |               |       |
-|              |            |               |       |
-
-### Assumptions
-- 
-- 
-- 
-
----
 
 # Scenario C: Restaurant Table Reservation & Ordering
 
@@ -105,39 +22,85 @@ A popular restaurant wants to manage reservations, orders, and billing.
 - Bills generated per reservation, including food and service charges.  
 - Waiters assigned to serve reservations.
 
-### ER Diagram:
-*Paste or attach your diagram here*  
-![ER Diagram](er_diagram_restaurant.png)
+### ER Diagram:  
+<img width="1901" height="1019" alt="image" src="https://github.com/user-attachments/assets/6e16fcbf-1af6-4c85-aae8-ad1c74af0d80" />
 
-### Entities and Attributes
 
-| Entity | Attributes (PK, FK) | Notes |
-|--------|--------------------|-------|
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
-|        |                    |       |
+## Entities & Attributes
 
-### Relationships and Constraints
+### 1. Customer
+- `CustomerID`
+- `Name`
+- `ContactDetails`
+- `TableNumber`
 
-| Relationship | Cardinality | Participation | Notes |
-|--------------|------------|---------------|-------|
-|              |            |               |       |
-|              |            |               |       |
-|              |            |               |       |
+### 2. Table
+- `TableID`
+- `Location`
+- `Status`
 
-### Assumptions
-- 
-- 
-- 
+### 3. Waiter
+- `WaiterID`
+- `Name`
+- `ContactDetails`
+
+### 4. Order
+- `OrderID` *(note: an additional `.OrderID` node appears near the bottom of `Order` in the diagram)*
+- `DateTime`
+- `Status`
+- `TotalAmount`
+
+### 5. Bill
+- `BillID`
+- `OrderID`
+- `TotalAmount`
+- `PaymentStatus`
+
+### 6. Supervisor
+- `SupervisorID`
+- `Name`
+- `ContactDetails`
+
+### 7. Chef
+- `ChefID`
+- `Name`
+- `ContactDetails`
+
+### 8. OrderItem
+- `OrderItemID`
+- `OrderID`
+- `FoodItemID`
+- `Quantity`
+- `Status`
+
+### 9. FoodItem
+- `FoodItemID`
+- `Name`
+- `Description`
+- `Category`
+- `Price`
 
 ---
 
-## Instructions for Students
+## Relationships
+- **Customer — Has — Table:** Customers are associated with tables (`TableNumber` is also stored on `Customer`).
+- **Table — Serves — Waiter:** Waiters serve tables.
+- **Table — Belongs to — Order:** Orders are associated with a table.
+- **Waiter — Creates — Order:** Waiters take/create customer orders.
+- **Order — Contains — OrderItem:** An order consists of one or more ordered items.
+- **OrderItem — Refers to — FoodItem:** Each ordered item references a menu item.
+- **Chef — Prepares — OrderItem:** Chefs prepare ordered items.
+- **Order — Generates — Bill:** A bill is generated for an order.
+- **Order — Manages — Supervisor:** Supervisors oversee/manage orders.
 
-1. Complete **all three scenarios** (A, B, C).  
-2. Identify entities, relationships, and attributes for each.  
-3. Draw ER diagrams using **draw.io / diagrams.net** or hand-drawn & scanned.  
-4. Fill in all tables and assumptions for each scenario.  
-5. Export the completed Markdown (with diagrams) as **a single PDF**
+---
+
+## Assumptions
+1. **Primary & Foreign Keys:** `ID` fields (such as `CustomerID`, `TableID`, `WaiterID`, `OrderID`, `BillID`, `SupervisorID`, `ChefID`, `OrderItemID`, and `FoodItemID`) act as primary identifiers in their respective entities, while `OrderID` and `FoodItemID` in `OrderItem` and `OrderID` in `Bill` also serve as foreign keys in a relational implementation.
+2. **Order & Line-Item Structure:** `OrderItem` acts as an associative/line-item entity linking `Order` and `FoodItem`, tracking item-level `Quantity` and preparation `Status` separately from the overall `Order.Status`.
+3. **Derived / Denormalized Totals:** `Order.TotalAmount` and `Bill.TotalAmount` represent the total order/bill amount (either calculated from `OrderItem.Quantity * FoodItem.Price` or stored as a snapshot at ordering/billing time).
+4. **Table & Customer Tracking:** `Customer` includes a `TableNumber` attribute alongside the `Has` relationship with `Table` and `Belongs to` relationship between `Table` and `Order`, assuming a customer may be linked to a table during a visit while orders tie back to the table.
+5. **Staff Responsibilities:** `Waiter` handles table service and order creation, `Chef` handles food preparation at the `OrderItem` level, and `Supervisor` handles supervisory oversight of orders.
+6. **Billing & Payments:** Each `Order` can generate a `Bill` with a `PaymentStatus` (e.g., pending, paid, refunded) tracked on the bill rather than a separate payment entity.
+7. **Diagram Cleanup Note:** Cardinalities (1:1, 1:N, M:N) are not explicitly labeled on the connectors in the diagram, and there is a duplicate/stray `.OrderID` oval attached to `Order` that should be consolidated into `OrderID` when translating to a schema.
+
